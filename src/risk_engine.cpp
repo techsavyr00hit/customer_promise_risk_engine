@@ -24,3 +24,10 @@ std::vector<size_t> RiskEngine::highRisk(const std::vector<Promise>& p, const st
     return out;
 }
 
+// ===== Day 9: Portfolio summary - count promises per risk level =====
+std::map<std::string, int> RiskEngine::summary(const std::vector<Promise>& p, const std::string& d) const {
+    auto r = evaluate(p, d);
+    std::map<std::string, int> s{{"LOW", 0}, {"MEDIUM", 0}, {"HIGH", 0}, {"CRITICAL", 0}};
+    for (auto& x : r) ++s[x.level];
+    return s;
+}
