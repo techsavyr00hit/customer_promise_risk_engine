@@ -10,3 +10,5 @@ struct ValidationResult {
 };
 ValidationResult validatePromise(const Promise& p);
 
+// ===== Day 13: Date helper declaration - days between two ISO dates =====
+int daysBetween(const std::string& from, const std::string& to);

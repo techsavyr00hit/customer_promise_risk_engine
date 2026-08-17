@@ -15,3 +15,16 @@ ValidationResult validatePromise(const Promise& p) {
     return {e.empty(), e};
 }
 
+// ===== Day 13: Date helpers - parse YYYY-MM-DD and compute day differences =====
+static std::tm parse(const std::string& s) {
+    std::tm t{};
+    std::istringstream in(s);
+    in >> std::get_time(&t, "%Y-%m-%d");
+    return t;
+}
+
+int daysBetween(const std::string& a, const std::string& b) {
+    auto x = parse(a), y = parse(b);
+    auto tx = std::mktime(&x), ty = std::mktime(&y);
+    return int(std::difftime(ty, tx) / (60 * 60 * 24));
+}
