@@ -1,0 +1,15 @@
+# ===== Day 25: Local infrastructure - PostgreSQL container that auto-loads the schema =====
+services:
+  postgres:
+    image: postgres:16
+    container_name: promise-risk-postgres
+    environment:
+      POSTGRES_USER: promise_user
+      POSTGRES_PASSWORD: promise_pass
+      POSTGRES_DB: promise_risk
+    ports: ["5432:5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+volumes:
+  postgres_data:
