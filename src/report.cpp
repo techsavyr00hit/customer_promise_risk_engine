@@ -15,3 +15,29 @@ RiskBreakdown breakdown(const Promise& p, const std::string& today) {
     return b;
 }
 
+// ===== Day 19: Recommended actions - advice text for each severity level =====
+std::string severityAdvice(const RiskResult& r) {
+    if (r.level == "CRITICAL") return "Escalate immediately and contact the customer.";
+    if (r.level == "HIGH") return "Create a same-day follow-up.";
+    if (r.level == "MEDIUM") return "Review before the due date.";
+    return "No immediate action required.";
+}
+
+// ===== Day 20: JSON report - machine-readable output with score, advice and breakdown =====
+std::string jsonReport(const Promise& p, const RiskResult& r, const RiskBreakdown& b) {
+    json j = {
+        {"id", p.id},
+        {"customer", p.customer},
+        {"description", p.description},
+        {"dueDate", p.dueDate},
+        {"score", r.score},
+        {"level", r.level},
+        {"advice", severityAdvice(r)},
+        {"breakdown", {
+            {"overdue", b.overdue},
+            {"dueSoon", b.dueSoon},
+            {"customerValue", b.value},
+            {"missed", b.missed},
+            {"rescheduled", b.rescheduled}}}};
+    return j.dump(2);
+}
