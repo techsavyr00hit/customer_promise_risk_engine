@@ -28,3 +28,25 @@ public:
 PostgresStore::PostgresStore(const std::string& uri) : impl(std::make_unique<Impl>(uri)) {}
 PostgresStore::~PostgresStore() = default;
 
+// ===== Day 24: PostgreSQL persistence - parameterized upsert of a promise with its risk =====
+void PostgresStore::save(const Promise& p, const RiskResult& r) {
+    pqxx::work tx(impl->conn);
+    tx.exec_params(
+        "INSERT INTO promises (salesforce_id, customer, description, due_date, customer_value,"
+        " missed_count, rescheduled, status, risk_score, risk_level, updated_at) "
+        "VALUES ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, now()) "
+        "ON CONFLICT (salesforce_id) DO UPDATE SET "
+        " customer = EXCLUDED.customer,"
+        " description = EXCLUDED.description,"
+        " due_date = EXCLUDED.due_date,"
+        " customer_value = EXCLUDED.customer_value,"
+        " missed_count = EXCLUDED.missed_count,"
+        " rescheduled = EXCLUDED.rescheduled,"
+        " status = EXCLUDED.status,"
+        " risk_score = EXCLUDED.risk_score,"
+        " risk_level = EXCLUDED.risk_level,"
+        " updated_at = now()",
+        p.id, p.customer, p.description, p.dueDate, p.customerValue,
+        p.missedCount, p.rescheduled, p.status, r.score, r.level);
+    tx.commit();
+}
