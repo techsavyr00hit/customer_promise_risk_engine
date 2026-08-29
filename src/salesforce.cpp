@@ -31,3 +31,15 @@ std::vector<Promise> SalesforceClient::fetchPromises() {
     return out;
 }
 
+// ===== Day 27: Salesforce write - create a high-priority follow-up task for risky promises =====
+bool SalesforceClient::createFollowUpTask(const Promise& p, const std::string& reason) {
+    json b = {{"Subject", "Promise Risk: " + p.description},
+              {"Description", reason},
+              {"Status", "Not Started"},
+              {"Priority", "High"}};
+    auto r = cpr::Post(cpr::Url{base + "/services/data/" + version + "/sobjects/Task"},
+                       cpr::Header{{"Authorization", "Bearer " + token},
+                                   {"Content-Type", "application/json"}},
+                       cpr::Body{b.dump()});
+    return r.status_code >= 200 && r.status_code < 300;
+}
