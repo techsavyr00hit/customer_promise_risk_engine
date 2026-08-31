@@ -23,3 +23,30 @@ Salespeople make commitments such as sending quotations, arranging demos, or cal
 
 Scores: 0-29 LOW, 30-59 MEDIUM, 60-79 HIGH, 80+ CRITICAL.
 
+<!-- ===== Day 30: Final polish - run instructions, Salesforce mode and future roadmap ===== -->
+## Run
+```bash
+docker compose up -d   # starts PostgreSQL and creates the schema
+cmake -S . -B build
+cmake --build build
+./build/promise-risk-engine
+```
+
+Demo data is used by default. Salesforce mode:
+```bash
+export SALESFORCE_ENABLED=true
+export SALESFORCE_INSTANCE_URL=https://your-domain.my.salesforce.com
+export SALESFORCE_ACCESS_TOKEN=YOUR_TOKEN
+./build/promise-risk-engine --sync
+```
+
+Never commit Salesforce tokens. Use OAuth/Connected Apps and secret management for deployment.
+
+## Inspect stored results
+```bash
+docker exec -it promise-risk-postgres psql -U promise_user -d promise_risk \
+  -c "SELECT customer, due_date, risk_score, risk_level FROM promises ORDER BY risk_score DESC;"
+```
+
+## Future extensions
+Rep reliability, SLA-aware scoring, historical risk trends, automatic Salesforce escalation tasks, calendar/email integration, and ML-based missed-promise prediction.
